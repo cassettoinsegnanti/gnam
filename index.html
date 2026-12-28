@@ -256,7 +256,7 @@ const oreSporco=()=>P?(Date.now()-P.l)/36e5:0,puzza=()=>oreSporco()>=24,malato=(
 const vedeSporco=()=>{const h=oreSporco();return(h<24?0:h<48?.25+(h-24)/24*.2:Math.min(1,.7+(h-48)/48*.3))*(M&&M.lav?1-M.fatte/3:1)};
 const parlaFame=()=>malato()?`Sto male. Voglio il bagno. Vivo ancora ${(h=>h>=24?quanti(Math.floor(h/24),'giorno','giorni'):quanti(Math.max(1,Math.floor(h)),'ora','ore'))(Math.min(P.r,96-oreSporco()))}.`:triste()?'Sono triste. Voglio giocare.':P.r<=48?dicoFame():puzza()?'Che puzza! Voglio il bagno.':dicoFame();
 const dicoFame=()=>P.r>72?'Che buono!':P.r>48?'Ho fame.':`Ho molta fame. Vivo ancora ${resta()}.`;
-let brontolaNo=0,batti=0,bront=0,attesa=1.5;
+let vuoleLava=false,brontolaNo=0,batti=0,bront=0,attesa=1.5;
 // la pancia brontola: più ha fame, più spesso lo fa
 const CIBI=['pizza','formaggio','ciliegia','arancia'];
 function pancia(dt){bront=Math.max(0,bront-dt);const B=$('pensa'),v=bront>0&&!M&&!salto&&!ammollo;if(v){const z=1.78*zoomB;B.style.left=50+(pos-cam)*z/1.333*100+'%';B.style.top=(.5-((-.362+1.62*tag*1.1+.2)*z-.2))*100+'%'}B.hidden=!v;
@@ -279,7 +279,7 @@ function muovi(dt){
   if(!libero()||M)dir=0;
   if(vaA!==null&&!salto){if(premuti.size||!libero())vaA=null;else if(Math.abs(pos-vaA)<.05){vaA=null;dir=0;vel=0;apri()}else dir=Math.sign(vaA-pos)}
   const zq=M&&M.gio?(liv>=4?.64:.8):M?(liv>=4?.74:liv>=3?.86:1):1;zoomB+=(zq-zoomB)*Math.min(1,dt*4);
-  if(salto){salto.t+=dt;if(salto.t>=salto.d){pos=salto.x1;ammollo=!!salto.dentro;if(ammollo){nota(700,120,.35);if(P&&puzza())setTimeout(lava,500)}salto=null;urto=1}}
+  if(salto){salto.t+=dt;if(salto.t>=salto.d){pos=salto.x1;ammollo=!!salto.dentro;if(ammollo){nota(700,120,.35);if(P&&(puzza()||vuoleLava))setTimeout(lava,500);vuoleLava=false}salto=null;urto=1}}
   else{if(ammollo&&dir)azione();else if(!ammollo){const m=(.85-.09*Math.max(0,liv))*(malato()?.6:triste()?.8:1);vel+=(dir*m-vel)*Math.min(1,dt*6);if(Math.abs(vel)<.004)vel=0;pos+=vel*dt;const L=ZONA+.2;if(Math.abs(pos)>L){pos=L*Math.sign(pos);vel=0}}}
   const mira=M&&M.gio?ZONA:Math.max(-ZONA,Math.min(ZONA,pos+vel*.18))+(M?.385/(1.78*zoomB):0);cam+=(mira-cam)*Math.min(1,dt*4);
   if(M&&M.gio){muoviTiro(dt);return comandi()}
@@ -494,7 +494,7 @@ function muoviTiro(dt){const R=.045,x0=pos+tag*1.15+R+.01,y0=SUOLO+R,k=M.tiro;po
   // la pellicola segue lo schermo del drive-in
   const z=1.78*zoomB,F=$('telo').style;F.left=50+(ZONA-cam-.222)*z/1.333*100+'%';F.width=.444*z/1.333*100+'%';F.top=(.5-((-.007+.117+.2)*z-.2))*100+'%';F.height=.234*z*100+'%'}
 $('smetti').onclick=()=>chiudi();
-$('mangia').onclick=()=>M?chiudi():luogo()==='gioco'?tira():luogo()==='bagno'?(ammollo?(puzza()&&lava()):azione()):apri();
+$('mangia').onclick=()=>M?chiudi():luogo()==='gioco'?tira():luogo()==='bagno'?(ammollo?lava():salto||(vuoleLava=true,azione())):apri();
 window.spia=()=>({umore:umore(),...(M&&M.gio?{art:artic(M.i,M.pl),gol:M.gol,ferma:M.ferma}:M&&M.lav?{lav:M.tk.map(t=>!!t.si),fatte:M.fatte,ferma:M.ferma}:M?{w:giusta(),n:M.n,ferma:M.ferma}:{}),liv,P});
 requestAnimationFrame(giro);
 }
