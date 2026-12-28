@@ -262,11 +262,11 @@ const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'
 const salva=()=>{try{if(P)localStorage.setItem('gnam-partita',JSON.stringify(P));}catch(e){salvabile=false}};
 // due schede aperte: vale sempre l'ultima partita salvata
 addEventListener('storage',e=>{if(e.key!=='gnam-partita')return;try{const x=JSON.parse(e.newValue);if(x&&x.v===1){P=x;liv=misura()}}catch(z){}});
-try{const x=JSON.parse(localStorage.getItem('gnam-partita'));if(x&&x.v===1){P=x;P.l??=Date.now();P.j??=Date.now();P.c??=0;P.k??=0;P.f??={d:0,s:0,g:0,p:0};P.p??=0}}catch(e){salvabile=false}
+try{const x=JSON.parse(localStorage.getItem('gnam-partita'));if(x&&x.v===1){P=x;P.l??=Date.now();P.j??=Date.now();P.c??=0;P.k??=0;P.f??={d:0,s:0,g:0,p:0};if(P.st===undefined)Object.assign(P,fase0(P.g<2.4?0:P.g<3.3?1:P.g<4.3?2:3));P.p??=0}}catch(e){salvabile=false}
 try{localStorage.setItem('gnam-prova','1');localStorage.removeItem('gnam-prova')}catch(e){salvabile=false}
 const misura=()=>P.r<=0?-1:P.g*Math.pow(P.r/PIENO,.7);
-function tempo(){if(!P)return;if(P.p&&Date.now()>=P.p&&P.k<3){P.k++;P.p=0;nota(110,60,.35)}const n=Date.now(),h=(n-P.u)/36e5;if(h>0)P.r-=h;P.u=n;const sp=(n-P.l)/36e5;if(P.r<=0||sp>=96){morto={perche:P.r<=0?'Fame.':'Troppo sporco.',giorni:Math.max(1,Math.round((n-P.nato)/864e5)),parole:P.tot};P=null;liv=-1;try{localStorage.removeItem('gnam-partita')}catch(e){}}else liv=misura()}
-function nasce(){const n=Date.now();P={v:1,g:2,r:PIENO,u:n,l:n,j:n,c:0,k:0,p:0,f:{d:0,s:0,g:0,p:0},nato:n,tot:0,giorno:oggi(),n:0};salva()}
+function tempo(){if(!P)return;if(P.p&&Date.now()>=P.p&&P.k<3){P.k++;P.p=0;nota(110,60,.35)}const n=Date.now(),h=(n-P.u)/36e5;if(h>0)P.r-=h;P.u=n;const sp=(n-P.l)/36e5;if(P.r<=0||sp>=96){morto={perche:P.r<=0?'Fame.':'Troppo sporco.',giorni:Math.max(1,Math.round((n-P.nato)/864e5)),parole:P.tot};P=null;liv=-1;try{localStorage.removeItem('gnam-partita')}catch(e){}}else{avanza();liv=misura()}}
+function nasce(){const n=Date.now();P={v:1,g:2,r:PIENO,u:n,l:n,j:n,c:0,k:0,p:0,f:{d:0,s:0,g:0,p:0},...fase0(0),nato:n,tot:0,giorno:oggi(),n:0};salva()}
 const quanti=(n,a,b)=>n+' '+(n===1?a:b),resta=()=>P.r>=24?quanti(Math.floor(P.r/24),'giorno','giorni'):quanti(Math.max(1,Math.floor(P.r)),'ora','ore');
 // se gioca suda (ogni tocco vale un'ora di sporco, ma da solo non lo fa ammalare); se non gioca per un giorno è triste e non mangia
 const GOL=5;let tri=0,sudo=0,rifiuta=0,gioia=0,colpo=0;const triste=()=>!!P&&(Date.now()-P.j)/36e5>=24;
@@ -316,14 +316,20 @@ function comandi(){
 //          braccia cresta dente goccia | antenne spine muscoli bolle | adulto, tentacoli
 const CORPI={goccia:[0,0,0,1,0,0,0,0,0,0],cucciolo:[1,0,0,0,0,0,0,0,0,0],ragazzo:[1.1,1,1,0,0,0,0,0,0,1],
   doppione:[1.15,0,1,0,1,0,0,0,1,1],spinoso:[1.15,0,1,0,0,1,0,0,1,1],forzuto:[1.15,.75,1,0,0,0,1,0,1,1],bolloso:[1.15,0,1,0,0,0,0,1,1,1]};
-const TIPI={d:'doppione',s:'spinoso',g:'forzuto',p:'bolloso'},SOGLIE=[2.4,3.3,4.3];
+const TIPI={d:'doppione',s:'spinoso',g:'forzuto',p:'bolloso'},NOMI=['goccia','cucciolo','ragazzo'],FASCE=[[2,2.6],[2.6,3.4],[3.4,4.3],[4.3,5]];
+// si cresce quando la fase è consolidata (ultime 20 parole con al massimo un errore, mangiate in almeno 3, 4 o 5 giorni diversi)
+// oppure dopo un po' di giorni, se nella fase ha mangiato almeno 15 parole
+const ULTIME=20,SBAGLI=1,GIORNI=[3,4,5],ATTESA=[5,7,10],MINIMO=15;
+const fase0=st=>({st,sd:Date.now(),sw:0,sg:0,sl:'',ul:[]});
+function matura(){if(P.st>=3)return false;const cons=P.ul.length>=ULTIME&&P.ul.filter(x=>!x).length<=SBAGLI&&P.sg>=GIORNI[P.st],temp=(Date.now()-P.sd)/864e5>=ATTESA[P.st]&&P.sw>=MINIMO;return cons||temp}
+function avanza(){if(!P||!matura())return;Object.assign(P,fase0(P.st+1));P.g=Math.max(P.g,FASCE[P.st][0]);salva()}
 const prevede=()=>TIPI[Object.keys(TIPI).sort((a,b)=>P.f[b]-P.f[a])[0]];
 // anteprima per i docenti: #cucciolo #ragazzo #doppione #spinoso #forzuto #bolloso in fondo all'indirizzo. Non tocca la partita
 const vista=()=>{const h=location.hash.slice(1);return CORPI[h]?h:''},LIV={goccia:2,cucciolo:2.8,ragazzo:3.7};
-const forma=()=>vista()||(!P||P.g<SOGLIE[0]?'goccia':P.g<SOGLIE[1]?'cucciolo':P.g<SOGLIE[2]?'ragazzo':P.ad||(P.ad=prevede(),salva(),P.ad));
-let corpo_=[...CORPI.goccia],formaPrima='',nuova='',detta='';
+const forma=()=>vista()||(!P?'goccia':P.st<3?NOMI[P.st]:P.ad||(P.ad=prevede(),salva(),P.ad));
+let corpo_=[...CORPI.goccia],nuova='',detta='';
 const DETTO={cucciolo:'Ho le braccia!',ragazzo:'Ho due tentacoli!',doppione:'Sono un doppione!',spinoso:'Sono uno spinoso!',forzuto:'Sono un forzuto!',bolloso:'Sono un bolloso!'};
-function muoviCorpo(dt){const f=forma();if(P&&formaPrima&&f!==formaPrima&&DETTO[f])nuova=f;if(!gioia)detta='';if(!P)nuova=detta='';if(nuova&&!M){detta=nuova;nuova='';gioia=5;urto=1.6;[330,440,550,740].forEach((x,i)=>setTimeout(()=>nota(x,x*1.02,.22),i*130))}formaPrima=P?f:'';const c=CORPI[f];for(let i=0;i<10;i++)corpo_[i]+=(c[i]-corpo_[i])*Math.min(1,dt*2.2)}
+function muoviCorpo(dt){const f=forma();if(P&&!vista()&&libero()){if(P.vi&&f!==P.vi&&DETTO[f])nuova=f;if(P.vi!==f){P.vi=f;salva()}}if(!gioia)detta='';if(!P)nuova=detta='';if(nuova&&!M){detta=nuova;nuova='';gioia=5;urto=1.6;[330,440,550,740].forEach((x,i)=>setTimeout(()=>nota(x,x*1.02,.22),i*130))}const c=CORPI[f];for(let i=0;i<10;i++)corpo_[i]+=(c[i]-corpo_[i])*Math.min(1,dt*2.2)}
 // ---------- la faccia: ogni stato ha la sua ----------
 //            bocca  sopracc. altezza palpebra sotto  apertura lingua lacrime bava
 const FACCE={felice:[1,  .15, .13, .95,-.02, .55,0,0,0],contento:[.8,.12,.06,.92,-.7,.18,0,0,0],curioso:[.3,.35,.1,.95,-.95,.14,0,0,0],
@@ -374,7 +380,7 @@ function parti(){const t=t0===null?-1:(performance.now()-t0)/1000;
   morto=null;t0=performance.now()-(vivo?FINE*1000:0);liv=vivo?misura():2;tag=taglia(liv);lum=1;pos=vel=cam=dir=0;vaA=null;if(M)chiudi();salto=null;ammollo=false;$('tit').hidden=true;did='-';suona(vivo)}
 $('did').firstElementChild.textContent=P?'Sono qui! Premi Start':'Premi Start';if(!salvabile)$('did').insertAdjacentHTML('beforeend','<br>Qui non salvo.');
 $('start').onclick=parti;
-$('digiuno').onclick=()=>{if(!P)return;P.u-=864e5;P.l-=864e5;P.j-=864e5;if(P.p)P.p-=864e5;P.c=0;P.nato-=864e5;P.giorno='';tempo();salva();did='-';nota(300,90,.5)};
+$('digiuno').onclick=()=>{if(!P)return;P.u-=864e5;P.l-=864e5;P.j-=864e5;P.sd-=864e5;P.sl='';if(P.p)P.p-=864e5;P.c=0;P.nato-=864e5;P.giorno='';tempo();salva();did='-';nota(300,90,.5)};
 cv.onclick=()=>{if(t0===null)parti();else if(daSpazzare()&&toccaCacca(event))spazza();else azione()};$('salta').onclick=()=>daSpazzare()?spazza():azione();
 addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;mira=[Math.max(-1,Math.min(1,x*1.3)),Math.max(-1,Math.min(1,.5-y))];});
 // comandi: frecce della tastiera, leva, frecce sullo schermo
@@ -432,7 +438,7 @@ function vola(testo,verso,poi){const S=document.querySelector('.sch').getBoundin
     const k=verso>0?[a,m,b]:[b,m,a];Object.assign(e.style,k[0]);const an=e.animate(k,{duration:d,delay:calmo?0:j*55,easing:'ease-in-out',fill:'both'});an.onfinish=()=>e.remove()});
   setTimeout(poi,(calmo?1:d+L.length*55)+40)}
 // ogni parola dà mezza giornata; si cresce solo con le prime dodici del giorno
-function cresci(q){if(!P)return;if(P.giorno!==oggi()){P.giorno=oggi();P.n=0}P.n++;P.tot++;if(M&&M.i!==undefined)P.f[PAROLE[M.i][2]==='dop'?'d':'s']++;if(!P.p&&P.k<3){P.p=Date.now()+(P.gia?3*36e5:6e4);P.gia=1}P.r=Math.min(PIENO,P.r+PASTO*(malato()?.5:P.k?.75:1));if(P.n<=AL_GIORNO)P.g=Math.min(5,P.g+q*.125);liv=misura();salva()}
+function cresci(q){if(!P)return;if(P.giorno!==oggi()){P.giorno=oggi();P.n=0}P.n++;P.tot++;if(M&&M.i!==undefined)P.f[PAROLE[M.i][2]==='dop'?'d':'s']++;if(!P.p&&P.k<3){P.p=Date.now()+(P.gia?3*36e5:6e4);P.gia=1}P.r=Math.min(PIENO,P.r+PASTO*(malato()?.5:P.k?.75:1));P.sw++;if(P.sl!==oggi()){P.sl=oggi();P.sg++}P.ul.push(q>=.34?1:0);if(P.ul.length>ULTIME)P.ul.shift();if(P.n<=AL_GIORNO)P.g=Math.min(FASCE[P.st][1],P.g+q*.06);avanza();liv=misura();salva()}
 const ricorda=(k,v)=>{if(v)ERR[k]=v;else delete ERR[k];try{localStorage.setItem('gnam-errori',JSON.stringify(ERR))}catch(e){}};
 function dai(){if(!M||M.ferma)return;const r=pulita($('scr').value);if(!r){consiglio('Scrivi il nome.');return}
   const p=PAROLE[M.i],w=giusta(),alt=p[3+M.plur],var_=VARIANTI[w]===r&&M.plur,ok=r===w||alt.includes(r)||var_,k=M.i+'|'+M.plur;M.ferma=true;$('scr').disabled=true;const era=$('scr').value.trim();$('scr').value='';morso=.6+r.length*.055;
