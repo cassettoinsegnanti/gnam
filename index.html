@@ -58,6 +58,7 @@ html{overflow:hidden;height:100%}body{position:fixed;inset:0;width:100%;min-heig
 #ff{width:100%;display:flex;gap:2%}#scrF{flex:1;width:0;resize:none;font:400 calc(var(--u)*4)/1.02 "VT323","Courier New",monospace;color:#fff;background:#07120aee;border:calc(var(--u)*.28) solid var(--verde);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.5) calc(var(--u)*.8);outline:0}#scrF:focus{box-shadow:0 0 calc(var(--u)*1.4) #7dff3a99}#scrF:disabled{opacity:.75}#ff button{width:13%;border-radius:calc(var(--u)*.7);background:var(--verde);color:#0b1f04;font-size:calc(var(--u)*1.8)}
 #diceF{font-size:calc(var(--u)*3.4);width:100%;min-height:calc(var(--u)*7.4);background:#000a;border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.4)}#diceF:empty{background:none}#diceF b{color:#ffe14d}#diceF .si{color:var(--verde)}#diceF .no{color:#ffb14d}
 #tast .soloF{display:none}.frasi #tast .soloF{display:flex}#tast .spa{flex-basis:56%}
+#pallaS{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;image-rendering:pixelated}#pallaS[hidden]{display:none}
 b{font-weight:400}#cons b{color:#ffe14d}#cons .si,#dice .si,#diceS .si{color:var(--verde)}#cons .no{color:#ffb14d}#pensa{position:absolute;z-index:4;pointer-events:none;width:15%;aspect-ratio:1.12;margin:-15.5% 0 0 5%;border-radius:50%;background:#f3f7ea;border:calc(var(--u)*.25) solid #10140c;display:grid;place-items:center;animation:pn 1.7s ease-in-out both}#pensa[hidden]{display:none}#pensa canvas{width:62%;height:auto;cursor:default}
 #pensa::before,#pensa::after{content:"";position:absolute;border-radius:50%;background:#f3f7ea;border:calc(var(--u)*.2) solid #10140c}#pensa::before{width:20%;aspect-ratio:1;left:2%;bottom:-10%}#pensa::after{width:11%;aspect-ratio:1;left:-9%;bottom:-24%}@keyframes pn{0%{opacity:0;transform:scale(.4)}18%,82%{opacity:1;transform:none}100%{opacity:0;transform:scale(.8)}}
 #tast{position:absolute;inset:auto 0 0;z-index:8;padding:6px max(4px,calc(50vw - 380px)) max(8px,env(safe-area-inset-bottom));background:linear-gradient(#2d1b52,#140b27);border-top:2px solid #6b4fb0;touch-action:none;user-select:none;-webkit-user-select:none}#tast[hidden]{display:none}#tast div{display:flex;justify-content:center;gap:5px;margin:5px 0}#tast button{flex:0 1 9.4%;height:46px;border-radius:8px;background:#4a3380;box-shadow:0 3px 0 #0d0719;font:400 32px/1 "VT323","Courier New",monospace}#tast button:active{transform:translateY(2px);background:#7a58c8}#tast .ok{flex-basis:26%;background:#4fae17;font-size:28px}
@@ -66,6 +67,7 @@ b{font-weight:400}#cons b{color:#ffe14d}#cons .si,#dice .si,#diceS .si{color:var
 <div class="sch"><canvas id="c" width="400" height="300" aria-label="Schermo del cabinato"></canvas>
 <div class="tx"><p class="tit" id="tit">GNAM!</p><p class="did" id="did" role="status"><span class="lam">Premi Start</span></p></div><button class="fr" data-d="s" hidden aria-label="Vai a sinistra, verso il bagno">◄</button><button class="fr" data-d="d" hidden aria-label="Vai a destra, verso il gioco">►</button><div id="punti" role="img" hidden></div>
 <div id="pensa" aria-hidden="true" hidden><canvas width="64" height="64"></canvas></div>
+<canvas id="pallaS" width="400" height="300" hidden></canvas>
 <section id="gioco" hidden aria-label="Il gioco"><div id="telo"><p id="reti" aria-hidden="true"></p><canvas id="film" width="128" height="64"></canvas><p id="art" role="status"></p></div><div id="sotto"><div id="scelte"></div><button id="smetti" type="button">Basta</button></div></section>
 <section class="pasto lav" id="spazza" hidden aria-label="Metti in ordine la frase"><canvas id="fotoS" width="64" height="64"></canvas><p id="fila"></p><div id="pezzi"></div><p id="diceS" role="status"></p><div class="pul"><button id="bastaS" type="button">Basta</button></div></section>
 <section class="pasto lav" id="lava" hidden aria-label="Il bagno"><p id="bolle" aria-hidden="true"></p><canvas id="foto" width="128" height="64" hidden></canvas><p id="frase"></p><p id="dice" role="status"></p><div class="pul"><button id="basta" type="button">Basta</button></div></section>
@@ -272,7 +274,7 @@ const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'
 const salva=()=>{try{if(P)localStorage.setItem('gnam-partita',JSON.stringify(P));}catch(e){salvabile=false}};
 // due schede aperte: vale sempre l'ultima partita salvata
 addEventListener('storage',e=>{if(e.key!=='gnam-partita')return;try{const x=JSON.parse(e.newValue);if(x&&x.v===1){P=x;liv=misura()}}catch(z){}});
-try{const x=JSON.parse(localStorage.getItem('gnam-partita'));if(x&&x.v===1){P=x;P.l??=Date.now();P.j??=Date.now();P.c??=0;P.k??=0;P.f??={d:0,s:0,g:0,p:0};if(P.st===undefined)Object.assign(P,fase0(P.g<2.4?0:P.g<3.3?1:P.g<4.3?2:3));P.p??=0}}catch(e){salvabile=false}
+try{const x=JSON.parse(localStorage.getItem('gnam-partita'));if(x&&x.v===1){P=x;P.l??=Date.now();P.j??=Date.now();P.c??=0;P.k??=0;P.f??={d:0,s:0,g:0,p:0};P.p??=0}}catch(e){salvabile=false}
 try{localStorage.setItem('gnam-prova','1');localStorage.removeItem('gnam-prova')}catch(e){salvabile=false}
 const misura=()=>P.r<=0?-1:P.g*Math.pow(P.r/PIENO,.7);
 function tempo(){if(!P)return;if(P.p&&Date.now()>=P.p&&P.k<3){P.k++;P.p=0;nota(110,60,.35)}const n=Date.now(),h=(n-P.u)/36e5;if(h>0)P.r-=h;P.u=n;const sp=(n-P.l)/36e5;if(P.r<=0||sp>=96){morto={perche:P.r<=0?'Fame.':'Troppo sporco.',giorni:Math.max(1,Math.round((n-P.nato)/864e5)),parole:P.tot};P=null;liv=-1;try{localStorage.removeItem('gnam-partita')}catch(e){}}else{avanza();liv=misura()}}
@@ -331,6 +333,7 @@ const TIPI={d:'doppione',s:'spinoso',g:'forzuto',p:'bolloso'},NOMI=['goccia','cu
 // oppure dopo un po' di giorni, se nella fase ha mangiato almeno 15 parole
 const ULTIME=20,SBAGLI=1,GIORNI=[3,4,5],ATTESA=[5,7,10],MINIMO=15;
 const fase0=st=>({st,sd:Date.now(),sw:0,sg:0,sl:'',ul:[]});
+if(P){if(P.st===undefined)Object.assign(P,fase0(P.g<2.4?0:P.g<3.3?1:P.g<4.3?2:3));}
 function matura(){if(P.st>=3)return false;const cons=P.ul.length>=ULTIME&&P.ul.filter(x=>!x).length<=SBAGLI&&P.sg>=GIORNI[P.st],temp=(Date.now()-P.sd)/864e5>=ATTESA[P.st]&&P.sw>=MINIMO;return cons||temp}
 function avanza(){if(!P||!matura())return;Object.assign(P,fase0(P.st+1));P.g=Math.max(P.g,FASCE[P.st][0]);salva()}
 const prevede=()=>TIPI[Object.keys(TIPI).sort((a,b)=>P.f[b]-P.f[a])[0]];
@@ -377,7 +380,7 @@ function scritte(t){if(t<0)return;const f=t>=FINE;$('mangia').disabled=$('digiun
 let ult=performance.now();
 let lento=40,cambio=0;function giro(n){requestAnimationFrame(giro);if(ferma!==null)return;const dt=Math.min(.05,(n-ult)/1000);if(n-ult<30)return;if(!navigator.webdriver&&n-ult<600&&cv.width>240){lento+=((n-ult)-lento)*.03;if(lento>75&&n-cambio>5000){cambio=n;lento=45;cv.width=cv.width>300?300:240;cv.height=cv.width*.75}}ult=n;passo(n,dt)}
 function passo(n,dt){const T=(n-T0)/1000,t=t0===null?-1:(n-t0)/1000,q=taglia(vista()&&liv>=0?LIV[vista()]||4.7:liv);if(t>=FINE&&!P&&liv>=0)nasce();if((batti-=dt)<0){batti=1;if(t0!==null&&P){tempo();if(!P&&M)chiudi()}if(P&&Math.random()<.1)salva()}nau=Math.max(0,nau-dt);tri+=((triste()?1:0)-tri)*Math.min(1,dt*2);sudo=Math.max(0,sudo-dt);rifiuta=Math.max(0,rifiuta-dt);gioia=Math.max(0,gioia-dt);spo+=((P?vedeSporco():0)-spo)*Math.min(1,dt*2.5);tag+=(q-tag)*Math.min(1,dt*3.2);lum+=((liv<0?0:Math.min(1,.5+liv*.3))-lum)*Math.min(1,dt*2);urto*=Math.exp(-dt*3.5);morso=Math.max(0,morso-dt);
-  for(const i of[0,1])guarda[i]+=(mira[i]-guarda[i])*Math.min(1,dt*7);muovi(dt);pancia(dt);muoviFaccia(dt);muoviCorpo(dt);muoviPunti();dipingi(stato(t,T),T);scritte(t)}
+  for(const i of[0,1])guarda[i]+=(mira[i]-guarda[i])*Math.min(1,dt*7);muovi(dt);pancia(dt);muoviFaccia(dt);muoviCorpo(dt);muoviPunti();pallaDavanti();dipingi(stato(t,T),T);scritte(t)}
 // ---------- suono ----------
 let A=null,G;
 function suona(muta){try{A?.close();A=new(window.AudioContext||webkitAudioContext)();G=A.createGain();G.gain.value=muto?0:.5;G.connect(A.destination);if(muta)return;const z=A.currentTime;
@@ -564,6 +567,10 @@ $('scelte').onclick=e=>{const b=e.target.closest('button');if(!b||!M||!M.gio||M.
     if(ok){M.gol++;if(P)P.f.g++;M.umore='felice';$('art').innerHTML=tutto('si');$('reti').children[M.gol-1].className='ok';nota(500,1000,.25);dilloTutto(voce);if(M.gol<GOL)setTimeout(()=>{if(M&&M.gio)domanda()},q.lunghe?2600:1800);else{P.j=Date.now();P.c=0;salva();setTimeout(()=>{if(M&&M.gio){chiudi();gioia=3.5;balza(pos,SUOLO,.2,.6)}},2200)}}
     else{M.sba++;M.umore='bleah';nota(200,80,.35);b.disabled=true;if(M.sba<2)setTimeout(()=>{if(M&&M.gio){M.umore='curioso';M.ferma=false}},700);else{M.debito=q.d;M.umore='triste';$('art').innerHTML=tutto('no');dilloTutto(voce);setTimeout(()=>{if(M&&M.gio)domanda()},3000)}}}}};
 function dilloTutto(t){try{if(!voci().length||muto)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.voice=voci()[0];u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+const PZ=document.createElement('canvas'),pz=PZ.getContext('2d');
+function pallaDavanti(){const c=$('pallaS'),on=!!(M&&M.gio);if(c.hidden===on)c.hidden=!on;if(!on)return;const g=c.getContext('2d'),z=1.78*zoomB,R=.045*z*300,X=200+(pal.x-cam)*z*300,Y=(.5-((pal.y+.2)*z-.2))*300,D=Math.ceil(R*2)+2;g.clearRect(0,0,400,300);
+  PZ.width=PZ.height=D;const im=pz.createImageData(D,D),d=im.data;for(let j=0;j<D;j++)for(let i=0;i<D;i++){const x=(i+.5-D/2)/R,y=-(j+.5-D/2)/R,l=x*x+y*y;if(l>=1)continue;const w=Math.sqrt(1-l),a=Math.atan2(y,x)+pal.r,k=l<.04?[.95,.75,.1]:Math.sin(a*3)>=0?[.85,.08,.06]:[.9,.9,.86],f=.16+.85*Math.max(0,(-.35*x+.8*y+.5*w)/1.006),b=Math.pow(Math.max(0,(-.35*x+.7*y+.75*w)/1.084),40)*.7,o=(j*D+i)*4;for(let q=0;q<3;q++)d[o+q]=255*Math.min(1,k[q]*f+b);d[o+3]=255}
+  pz.putImageData(im,0,0);g.drawImage(PZ,Math.round(X-D/2),Math.round(Y-D/2))}
 function muoviTiro(dt){const R=.045,x0=pos+tag*1.15+R+.01,y0=SUOLO+R,k=M.tiro;pos+=(ZONA-(liv>=4?.36:.33)-pos)*Math.min(1,dt*5);
   if(k){k.t+=dt;const a=k.t/.5,b=(k.t-.5)/.45;if(a>=1&&!k.fatto){k.fatto=1;k.poi()}const v=Math.min(1,a),h=b>0?1-Math.min(1,b):v,tx=k.ok?ZONA:ZONA-.19;pal.x=mix(x0,tx,h);pal.y=mix(y0,.0,h)+Math.sin(h*Math.PI)*.07;pal.r+=dt*(b>0?-9:12);if(b>=1)M&&(M.tiro=null)}else{pal.x+=(x0-pal.x)*Math.min(1,dt*8);pal.y=y0}
   // la pellicola segue lo schermo del drive-in
