@@ -22,7 +22,7 @@ canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pix
 .sch::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(125deg,#ffffff17 0,#fff0 30%)}
 .tx{position:absolute;inset:0;z-index:1;pointer-events:none;display:grid;justify-items:center;text-align:center;font-size:max(17px,calc(var(--u)*3.4));line-height:1;text-shadow:2px 2px 0 #000,-1px 0 0 #000}
 .tx>*{grid-area:1/1;margin:0}.tit{place-self:center;transform:translateY(-55%);font:400 calc(var(--u)*12)/1 "Rubik Wet Paint",Impact,sans-serif;color:var(--verde);text-shadow:0 0 calc(var(--u)*3) #4fd01c,0 4px 0 #113305}
-.did{align-self:end;padding:0 8% 9%}.did.su{align-self:start;padding:5% 9% 0}.lam{animation:l 1s steps(2) infinite}@keyframes l{50%{opacity:0}}
+.did{align-self:end;padding:0 8% 9%}.did.su{align-self:start;padding:7.4% 9% 0}.lam{animation:l 1s steps(2) infinite}@keyframes l{50%{opacity:0}}
 .ins{left:13%;top:5.6%;width:74%;height:16.8%;display:grid;place-items:center;align-content:center;text-align:center;pointer-events:none;background:radial-gradient(60% 85% at 50% 55%,#8dff3c4d,#0000)}
 .ins h1{margin:0;font:400 calc(var(--u)*13.2)/1 "Rubik Wet Paint",Impact,sans-serif;letter-spacing:.03em;color:var(--verde);text-shadow:0 0 calc(var(--u)*2.4) #7dff3a,0 calc(var(--u)*.45) 0 #174806}
 .ins p{margin:calc(var(--u)*-.2) 0 0;font-size:max(14px,calc(var(--u)*3.4));line-height:1;text-shadow:0 1px 3px #000}
@@ -51,13 +51,15 @@ html{overflow:hidden;height:100%}body{position:fixed;inset:0;width:100%;min-heig
 #smetti{font:400 calc(var(--u)*3.1)/.8 "VT323","Courier New",monospace;padding:calc(var(--u)*.75) calc(var(--u)*1);border-radius:calc(var(--u)*.6);background:#1b1030e6;border:1px solid #a6ff3d99}
 #spazza{gap:3%}#fotoS{width:auto;height:calc(var(--u)*7);cursor:default}#fila{width:100%;min-height:calc(var(--u)*5);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6);justify-content:center;background:#07120aee;border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.8)}#fila i{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-bottom:calc(var(--u)*.3) solid #fff7}#fila button{font-size:calc(var(--u)*3.7);line-height:.95}#fila.ok button{color:var(--verde)}
 #pezzi{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.7);justify-content:center}#pezzi button{font-size:calc(var(--u)*3.7);line-height:1;padding:calc(var(--u)*.5) calc(var(--u)*.9);border-radius:calc(var(--u)*.7);background:#6b3d17;border:calc(var(--u)*.2) solid #c98a4b}#pezzi :disabled{opacity:.2;cursor:default}
+#punti{position:absolute;z-index:4;top:2.6%;left:50%;transform:translateX(-50%);display:flex;gap:calc(var(--u)*.42);padding:calc(var(--u)*.4) calc(var(--u)*.8);border-radius:calc(var(--u)*1.2);background:#000a;pointer-events:none}#punti[hidden]{display:none}#punti i{width:calc(var(--u)*1.05);height:calc(var(--u)*1.05);border-radius:50%;border:calc(var(--u)*.16) solid #ffffff70}#punti .si{background:var(--verde);border-color:var(--verde);box-shadow:0 0 calc(var(--u)*.7) #7dff3a}#punti .no{border-color:#ffb14d;background:#ffb14d;transform:scale(.55)}#punti .nuovo{animation:pu .7s ease-out}@keyframes pu{0%{transform:scale(2.6)}}
 b{font-weight:400}#cons b{color:#ffe14d}#cons .si,#dice .si,#diceS .si{color:var(--verde)}#cons .no{color:#ffb14d}#pensa{position:absolute;z-index:4;pointer-events:none;width:15%;aspect-ratio:1.12;margin:-15.5% 0 0 5%;border-radius:50%;background:#f3f7ea;border:calc(var(--u)*.25) solid #10140c;display:grid;place-items:center;animation:pn 1.7s ease-in-out both}#pensa[hidden]{display:none}#pensa canvas{width:62%;height:auto;cursor:default}
 #pensa::before,#pensa::after{content:"";position:absolute;border-radius:50%;background:#f3f7ea;border:calc(var(--u)*.2) solid #10140c}#pensa::before{width:20%;aspect-ratio:1;left:2%;bottom:-10%}#pensa::after{width:11%;aspect-ratio:1;left:-9%;bottom:-24%}@keyframes pn{0%{opacity:0;transform:scale(.4)}18%,82%{opacity:1;transform:none}100%{opacity:0;transform:scale(.8)}}
 #tast{position:absolute;inset:auto 0 0;z-index:8;padding:6px max(4px,calc(50vw - 380px)) max(8px,env(safe-area-inset-bottom));background:linear-gradient(#2d1b52,#140b27);border-top:2px solid #6b4fb0;touch-action:none;user-select:none;-webkit-user-select:none}#tast[hidden]{display:none}#tast div{display:flex;justify-content:center;gap:5px;margin:5px 0}#tast button{flex:0 1 9.4%;height:46px;border-radius:8px;background:#4a3380;box-shadow:0 3px 0 #0d0719;font:400 32px/1 "VT323","Courier New",monospace}#tast button:active{transform:translateY(2px);background:#7a58c8}#tast .ok{flex-basis:26%;background:#4fae17;font-size:28px}
 </style>
 <main class="cab">
 <div class="sch"><canvas id="c" width="400" height="300" aria-label="Schermo del cabinato"></canvas>
-<div class="tx"><p class="tit" id="tit">GNAM!</p><p class="did" id="did" role="status"><span class="lam">Premi Start</span></p></div><button class="fr" data-d="s" hidden aria-label="Vai a sinistra, verso il bagno">◄</button><button class="fr" data-d="d" hidden aria-label="Vai a destra, verso il gioco">►</button><div id="pensa" aria-hidden="true" hidden><canvas width="64" height="64"></canvas></div>
+<div class="tx"><p class="tit" id="tit">GNAM!</p><p class="did" id="did" role="status"><span class="lam">Premi Start</span></p></div><button class="fr" data-d="s" hidden aria-label="Vai a sinistra, verso il bagno">◄</button><button class="fr" data-d="d" hidden aria-label="Vai a destra, verso il gioco">►</button><div id="punti" role="img" hidden></div>
+<div id="pensa" aria-hidden="true" hidden><canvas width="64" height="64"></canvas></div>
 <section id="gioco" hidden aria-label="Il gioco"><div id="telo"><p id="reti" aria-hidden="true"></p><canvas id="film" width="128" height="64"></canvas><p id="art" role="status"></p></div><div id="sotto"><div id="scelte"></div><button id="smetti" type="button">Basta</button></div></section>
 <section class="pasto lav" id="spazza" hidden aria-label="Metti in ordine la frase"><canvas id="fotoS" width="64" height="64"></canvas><p id="fila"></p><div id="pezzi"></div><p id="diceS" role="status"></p><div class="pul"><button id="bastaS" type="button">Basta</button></div></section>
 <section class="pasto lav" id="lava" hidden aria-label="Il bagno"><p id="bolle" aria-hidden="true"></p><canvas id="foto" width="128" height="64" hidden></canvas><p id="frase"></p><p id="dice" role="status"></p><div class="pul"><button id="basta" type="button">Basta</button></div></section>
@@ -276,7 +278,7 @@ let spo=0; // quanto si vede lo sporco
 const oreSporco=()=>P?(Date.now()-P.l)/36e5:0,puzza=()=>oreSporco()>=24,malato=()=>oreSporco()>=48;
 const vedeSporco=()=>{const h=oreSporco();return(h<24?0:h<48?.25+(h-24)/24*.2:h<72?.7+(h-48)/24*.05:h<88?.86:1)*(M&&M.lav?1-M.fatte/3:1)};
 const parlaFame=()=>malato()?`Sto male. Voglio il bagno. Vivo ancora ${(h=>h>=24?quanti(Math.floor(h/24),'giorno','giorni'):quanti(Math.max(1,Math.floor(h)),'ora','ore'))(Math.min(P.r,96-oreSporco()))}.`:triste()?'Sono triste. Voglio giocare.':P.r<=48?dicoFame():P.k?(P.k>1?'Quante cacche! Pulisci.':'C\'è la cacca! Pulisci.'):puzza()?'Che puzza! Voglio il bagno.':dicoFame();
-const dicoFame=()=>P.r>72?'Che buono!':P.r>48?'Ho fame.':`Ho molta fame. Vivo ancora ${resta()}.`;
+const dicoFame=()=>P.r>72?(pronto()?'Divento grande! A domani!':'Che buono!'):P.r>48?'Ho fame.':`Ho molta fame. Vivo ancora ${resta()}.`;
 let scopa=0,vuoleLava=false,brontolaNo=0,batti=0,bront=0,attesa=1.5;
 // la pancia brontola: più ha fame, più spesso lo fa
 const CIBI=['pizza','formaggio','ciliegia','arancia'];
@@ -330,6 +332,11 @@ const forma=()=>vista()||(!P?'goccia':P.st<3?NOMI[P.st]:P.ad||(P.ad=prevede(),sa
 let corpo_=[...CORPI.goccia],nuova='',detta='';
 const DETTO={cucciolo:'Ho le braccia!',ragazzo:'Ho due tentacoli!',doppione:'Sono un doppione!',spinoso:'Sono uno spinoso!',forzuto:'Sono un forzuto!',bolloso:'Sono un bolloso!'};
 function muoviCorpo(dt){const f=forma();if(P&&!vista()&&libero()){if(P.vi&&f!==P.vi&&DETTO[f])nuova=f;if(P.vi!==f){P.vi=f;salva()}}if(!gioia)detta='';if(!P)nuova=detta='';if(nuova&&!M){detta=nuova;nuova='';gioia=5;urto=1.6;[330,440,550,740].forEach((x,i)=>setTimeout(()=>nota(x,x*1.02,.22),i*130))}const c=CORPI[f];for(let i=0;i<10;i++)corpo_[i]+=(c[i]-corpo_[i])*Math.min(1,dt*2.2)}
+// ---------- venti puntini: le ultime venti parole ----------
+// verde = giusta al primo colpo, arancione piccolo = sbagliata, vuoto = da mangiare. Pieni di verde: la fase è consolidata
+let puFirma='';const pronto=()=>P&&P.st<3&&P.ul.length>=ULTIME&&P.ul.filter(x=>!x).length<=SBAGLI;
+function muoviPunti(){const B=$('punti'),v=!!P&&P.st<3&&libero()&&!vista()&&(!M||M.i!==undefined&&!M.gio);B.hidden=!v;if(!v)return;const f=P.st+'|'+P.sw+'|'+P.ul.join('');if(f===puFirma)return;const cresce=puFirma.split('|')[0]===String(P.st)&&+puFirma.split('|')[1]<P.sw;puFirma=f;
+  B.innerHTML=Array.from({length:ULTIME},(_,k)=>`<i class="${k<P.ul.length?(P.ul[k]?'si':'no'):''}${cresce&&k===P.ul.length-1?' nuovo':''}"></i>`).join('');B.setAttribute('aria-label',`${P.ul.filter(x=>x).length} parole giuste su ${ULTIME}`)}
 // ---------- la faccia: ogni stato ha la sua ----------
 //            bocca  sopracc. altezza palpebra sotto  apertura lingua lacrime bava
 const FACCE={felice:[1,  .15, .13, .95,-.02, .55,0,0,0],contento:[.8,.12,.06,.92,-.7,.18,0,0,0],curioso:[.3,.35,.1,.95,-.95,.14,0,0,0],
@@ -362,7 +369,7 @@ function scritte(t){if(t<0)return;const f=t>=FINE;$('mangia').disabled=$('digiun
 let ult=performance.now();
 let lento=40,cambio=0;function giro(n){requestAnimationFrame(giro);if(ferma!==null)return;const dt=Math.min(.05,(n-ult)/1000);if(n-ult<30)return;if(!navigator.webdriver&&n-ult<600&&cv.width>240){lento+=((n-ult)-lento)*.03;if(lento>75&&n-cambio>5000){cambio=n;lento=45;cv.width=cv.width>300?300:240;cv.height=cv.width*.75}}ult=n;passo(n,dt)}
 function passo(n,dt){const T=(n-T0)/1000,t=t0===null?-1:(n-t0)/1000,q=taglia(vista()&&liv>=0?LIV[vista()]||4.7:liv);if(t>=FINE&&!P&&liv>=0)nasce();if((batti-=dt)<0){batti=1;if(t0!==null&&P){tempo();if(!P&&M)chiudi()}if(P&&Math.random()<.1)salva()}nau=Math.max(0,nau-dt);tri+=((triste()?1:0)-tri)*Math.min(1,dt*2);sudo=Math.max(0,sudo-dt);rifiuta=Math.max(0,rifiuta-dt);gioia=Math.max(0,gioia-dt);spo+=((P?vedeSporco():0)-spo)*Math.min(1,dt*2.5);tag+=(q-tag)*Math.min(1,dt*3.2);lum+=((liv<0?0:Math.min(1,.5+liv*.3))-lum)*Math.min(1,dt*2);urto*=Math.exp(-dt*3.5);morso=Math.max(0,morso-dt);
-  for(const i of[0,1])guarda[i]+=(mira[i]-guarda[i])*Math.min(1,dt*7);muovi(dt);pancia(dt);muoviFaccia(dt);muoviCorpo(dt);dipingi(stato(t,T),T);scritte(t)}
+  for(const i of[0,1])guarda[i]+=(mira[i]-guarda[i])*Math.min(1,dt*7);muovi(dt);pancia(dt);muoviFaccia(dt);muoviCorpo(dt);muoviPunti();dipingi(stato(t,T),T);scritte(t)}
 // ---------- suono ----------
 let A=null,G;
 function suona(muta){try{A?.close();A=new(window.AudioContext||webkitAudioContext)();G=A.createGain();G.gain.value=muto?0:.5;G.connect(A.destination);if(muta)return;const z=A.currentTime;
