@@ -600,7 +600,8 @@ for(const[n,i]of[['Rubik Wet Paint','rubik'],['VT323','vt']])try{const b=atob(da
 // SCUOLA: il gioco è aperto dallo script del Foglio. DOC: chi gioca è un docente (o è la versione di prova) e può cambiare fase e giorno
 const SCUOLA=typeof google!=='undefined'&&!!google.script;let DOC=!SCUOLA,PAESE='Roma',VAC=[],CHI='';
 // l'orologio di Blub: durante le vacanze scritte nel Foglio si ferma
-const ORA=()=>{const n=Date.now();let t=n;for(const[a,b]of VAC)if(n>a)t-=Math.min(n,b)-a;return t};
+// FERMO: quanto è già stato fermo; DAL: da quando si contano le vacanze nuove. Così togliere le date vecchie dal Foglio non fa tornare la fame di colpo
+let FERMO=0,DAL=+new Date();const inVacanza=n=>VAC.reduce((t,[a,b])=>t+Math.max(0,Math.min(n,b)-Math.max(DAL,a)),0),ORA=()=>{const n=+new Date();return n-FERMO-inVacanza(n)},fermaConti=()=>{const n=+new Date();FERMO+=inVacanza(n);DAL=n};
 const U={};
 if(gl){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
   const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim()));gl.linkProgram(P);gl.useProgram(P);
@@ -612,8 +613,8 @@ else $('did').textContent='Questo browser non riesce a mostrare la grafica.';
 // g = quanto è cresciuto (0-5); r = ore che può ancora resistere (96 = quattro giorni); u = ultimo controllo
 const PIENO=96,PASTO=12,AL_GIORNO=12;let P=null,salvabile=true,morto=null;
 const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const salva=()=>{if(SCUOLA){daSalvare();return}try{localStorage.setItem('blub-partita',JSON.stringify({P,ERR,FORME}))}catch(e){salvabile=false}};
-const accogli=x=>{P=null;ERR=x&&x.ERR||{};FORME=x&&x.FORME||{};const p=x&&x.P;if(p&&p.v===1){P=p;P.l??=ORA();P.j??=ORA();P.c??=0;P.k??=0;P.f??={d:0,s:0,g:0,p:0};P.p??=0;if(P.st===undefined)Object.assign(P,fase0(0));LV=P.st}};
+const salva=()=>{if(SCUOLA){daSalvare();return}try{fermaConti();localStorage.setItem('blub-partita',JSON.stringify({P,ERR,FORME,FERMO,DAL}))}catch(e){salvabile=false}};
+const accogli=x=>{P=null;ERR=x&&x.ERR||{};FORME=x&&x.FORME||{};const p=x&&x.P;FERMO=x&&x.FERMO||0;DAL=x&&x.DAL||p&&p.u||+new Date();if(p&&p.v===1){P=p;P.l??=ORA();P.j??=ORA();P.c??=0;P.k??=0;P.f??={d:0,s:0,g:0,p:0};P.p??=0;if(P.st===undefined)Object.assign(P,fase0(0));LV=P.st}};
 const misura=()=>P.r<=0?-1:P.g*Math.pow(P.r/PIENO,.7);
 function tempo(){if(!P)return;if(P.p&&ORA()>=P.p&&P.k<3){P.k++;P.p=0;nota(110,60,.35)}const n=ORA(),h=(n-P.u)/36e5;if(h>0)P.r-=h;P.u=n;const sp=(n-P.l)/36e5;if(P.r<=0||sp>=96){morto={perche:P.r<=0?'Fame.':'Troppo sporco.',giorni:Math.max(1,Math.round((n-P.nato)/864e5)),parole:P.tot};P=null;liv=-1;salva()}else liv=misura()}
 function nasce(){const n=ORA();P={v:1,g:FASCE[LV][0],r:PIENO,u:n,l:n,j:n,c:0,k:0,p:0,f:{d:0,s:0,g:0,p:0},...fase0(LV),nato:n,tot:0,giorno:oggi(),n:0};salva()}
@@ -1612,13 +1613,13 @@ const rete=t=>{$('rete').textContent=t},blocca=t=>{finito=true;clearTimeout(orol
 const daSalvare=()=>{sporca=true;if(!inVolo&&!orologio&&!finito&&sess)orologio=setTimeout(invia,Math.max(2500,15000-(new Date()-ultimo)))};
 function riassunto(){const E=Object.entries(ERR).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>{const[i,p]=k.split('|').map(Number);return PAROLE[i]&&PAROLE[i][p]}).filter(Boolean).join(', ');
   return{fase:fase()+1,pronto:!!pronto(),punti:P?P.ul.filter(x=>x).length:0,sta:!P?'da far nascere':malato()?'malato':triste()?'triste':puzza()?'sporco':P.r<=24?'ha molta fame':P.r<=72?'ha fame':'sta bene',s:P&&P.s||{},pr:P?P.pr:undefined,parole:P?P.tot:0,difficili:E}}
-function invia(){clearTimeout(orologio);orologio=null;if(inVolo||finito||!sess||!sporca&&!coda_.length)return;inVolo=true;sporca=false;ultimo=+new Date();const ev=coda_.splice(0,40);
+function invia(){clearTimeout(orologio);orologio=null;if(inVolo||finito||!sess||!sporca&&!coda_.length)return;inVolo=true;sporca=false;ultimo=+new Date();const ev=coda_.splice(0,40);fermaConti();
   google.script.run.withSuccessHandler(r=>{inVolo=false;if(r.vecchio){blocca('Blub è aperto in un altro posto. Chiudi questa pagina.');return}rete('Salvato.');applica(r);if(sporca||coda_.length)daSalvare()})
-    .withFailureHandler(()=>{inVolo=false;sporca=true;coda_.unshift(...ev);rete('Non salvo. Riprovo…');ultimo=+new Date();daSalvare()}).salva({sess,dati:JSON.stringify({P,ERR,FORME}),r:riassunto(),ev})}
+    .withFailureHandler(()=>{inVolo=false;sporca=true;coda_.unshift(...ev);rete('Non salvo. Riprovo…');ultimo=+new Date();daSalvare()}).salva({sess,dati:JSON.stringify({P,ERR,FORME,FERMO,DAL}),r:riassunto(),ev})}
 // la fase e le vacanze arrivano dal Foglio: se l'insegnante cambia la fase mentre l'alunno gioca, Blub cresce sotto i suoi occhi
-function applica(r){VAC=r.vacanze||[];PAESE=r.paese||PAESE;if(!DOC&&r.livello!==undefined&&r.livello!==fase())livello(r.livello)}
+function applica(r){if(JSON.stringify(r.vacanze||[])!==JSON.stringify(VAC)){fermaConti();VAC=r.vacanze||[]}PAESE=r.paese||PAESE;if(!DOC&&r.livello!==undefined&&r.livello!==fase())livello(r.livello)}
 if(SCUOLA){const entra=n=>google.script.run.withSuccessHandler(r=>{if(r.errore){$('did').textContent=r.errore;return}
-    sess=r.sess;DOC=!!r.docente;CHI=r.nome||'';VAC=r.vacanze||[];PAESE=r.paese||PAESE;let x=null;try{x=JSON.parse(r.dati||'null')}catch(e){}accogli(x);if(!P)LV=DOC?0:r.livello;applica(r);
+    sess=r.sess;DOC=!!r.docente;CHI=r.nome||'';VAC=[];PAESE=r.paese||PAESE;let x=null;try{x=JSON.parse(r.dati||'null')}catch(e){}VAC=r.vacanze||[];accogli(x);if(!P)LV=DOC?0:r.livello;applica(r);
     $('did').textContent=(CHI?`Ciao, ${CHI}! `:'Ciao! ')+'Premi Start';did='';$('start').disabled=false;rete('')})
   .withFailureHandler(()=>{if(n<3){$('did').textContent='Riprovo…';setTimeout(()=>entra(n+1),2500)}else $('did').textContent='Non riesco a entrare. Ricarica la pagina.'}).apri();entra(0);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)invia()});addEventListener('pagehide',invia);
