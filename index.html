@@ -439,7 +439,7 @@ float pieno(vec3 p){
   float d=el(p-vec3(.03*sin(w),.8,0),vec3(.8-.07*uF1.w+.07*uAd,.78,.72));
   d=smin(d,el(p-vec3(0,.16,0),vec3(1.12-.3*uF1.w+.04*sin(w*.7),.2,.95-.1*uF1.w)),.34);
   float pu=(1.-uF1.y)*(1.-uF2.x)*(1.-uF2.y)*(1.-uF2.w);
-  d=smin(d,length(p-vec3(.12+.1*sin(w*.8),1.52+.2*uF1.w+.05*sin(w*1.1),-.05))-(.02+.11*pu),.38);
+  d=smin(d,length(p-vec3(.42+.1*sin(w*.8),1.4+.05*sin(w*1.1),-.05))-(.02+.1*pu),.38);
   float ax=abs(p.x),sd=p.x<0.?1.:3.,mo=.06*sin(w+sd);vec3 q=vec3(ax,p.yz);
   if(uF1.x>.02){d=smin(d,length(q-vec3(.92,.46+mo,.32))-.19*uF1.x+.02,.26);
     if(uF2.z>.02){d=smin(d,length(q-vec3(.95,.86+mo*.5,.12))-.33*uF2.z,.16);d=smin(d,length(q-vec3(1.12,.4+mo,.42))-.27*uF2.z,.1);}}
@@ -664,7 +664,7 @@ function comandi(){
   document.querySelector('.leva').style.setProperty('--j',dir*15+'deg');document.querySelector('.leva').style.setProperty('--g',salto?'-6%':'0');for(const b of document.querySelectorAll('.fr')){b.hidden=!libero()||!!M;b.classList.toggle('vai',!!P&&(triste()&&!malato()?b.dataset.d==='d'&&pos<.9:b.dataset.d==='s'&&pos>-.9&&puzza()))}}
 // ---------- le forme ----------
 //          braccia cresta dente goccia | antenne spine muscoli bolle | adulto, tentacoli
-const CORPI={goccia:[0,0,0,1,0,0,0,0,0,0],cucciolo:[1,0,0,0,0,0,0,0,0,0],ragazzo:[1.1,1,1,0,0,0,0,0,0,1],
+const CORPI={goccia:[0,0,0,0,0,0,0,0,0,0],cucciolo:[1,0,0,0,0,0,0,0,0,0],ragazzo:[1.1,1,1,0,0,0,0,0,0,1],
   doppione:[1.15,0,1,0,1,0,0,0,1,1],spinoso:[1.15,0,1,0,0,1,0,0,1,1],forzuto:[1.15,.75,1,0,0,0,1,0,1,1],bolloso:[1.15,0,1,0,0,0,0,1,1,1]};
 const TIPI={d:'doppione',s:'spinoso',g:'forzuto',p:'bolloso'},NOMI=['goccia','cucciolo','ragazzo'],FASCE=[[2,2.6],[2.6,3.4],[3.4,4.3],[4.3,5]];
 // venti parole con al massimo un errore: la fase è consolidata, Blub è pronto. Ma a farlo crescere è l'insegnante
